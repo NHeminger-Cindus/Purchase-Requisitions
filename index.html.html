@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Purchase Requisition Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface2: #f9f8f5;
+      --border: rgba(0,0,0,0.1);
+      --border-strong: rgba(0,0,0,0.2);
+      --text: #1a1a18;
+      --text-muted: #6b6b67;
+      --text-hint: #9c9c98;
+      --accent: #1a1a18;
+      --accent-fg: #ffffff;
+      --info-bg: #e8f0fb;
+      --info-text: #1a4a9c;
+      --warn-bg: #fdf3dc;
+      --warn-text: #8a5800;
+      --success-bg: #e6f5ec;
+      --success-text: #1a6638;
+      --danger-bg: #fdecea;
+      --danger-text: #9c2020;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .page-wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Page header */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 20px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    /* Sections */
+    .section {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-label svg { opacity: 0.6; }
+
+    /* Fields */
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field-full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface2);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+      width: 100%;
+      -webkit-appearance: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--border-strong);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.06);
+    }
+
+    textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+
+    /* Items table */
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .items-table th {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 0 6px 8px;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .items-table th.right { text-align: right; }
+
+    .items-table td {
+      padding: 5px 3px;
+      vertical-align: middle;
+    }
+
+    .items-table td input,
+    .items-table td select {
+      font-size: 13px;
+      padding: 6px 8px;
+    }
+
+    .items-table td input[type="number"] { text-align: right; }
+
+    .total-cell {
+      font-size: 13px;
+      font-weight: 500;
+      text-align: right;
+      padding: 5px 8px;
+      font-family: 'DM Mono', monospace;
+      white-space: nowrap;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-hint);
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 18px;
+      line-height: 1;
+      transition: color 0.1s, background 0.1s;
+    }
+
+    .remove-btn:hover { color: var(--danger-text); background: var(--danger-bg); }
+
+    .add-row-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--info-text);
+      background: none;
+      border: 0.5px dashed rgba(26,74,156,0.35);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .add-row-btn:hover { background: var(--info-bg); }
+
+    /* Totals */
+    .totals-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 0.5px solid var(--border);
+    }
+
+    .totals-row {
+      display: flex;
+      gap: 24px;
+      font-size: 13px;
+    }
+
+    .t-label { color: var(--text-muted); }
+
+    .t-val {
+      font-family: 'DM Mono', monospace;
+      font-weight: 500;
+      min-width: 88px;
+      text-align: right;
+    }
+
+    .totals-row.grand {
+      font-size: 15px;
+      font-weight: 600;
+      padding-top: 6px;
+      border-top: 0.5px solid var(--border);
+      margin-top: 2px;
+    }
+
+    /* Signature */
+    .sig-box {
+      border-top: 0.5px solid var(--border-strong);
+      margin-top: 32px;
+      padding-top: 6px;
+      font-size: 11px;
+      color: var(--text-hint);
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 20px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: none;
+    }
+
+    .btn-primary:hover { opacity: 0.82; }
+
+    .btn-secondary {
+      background: none;
+      color: var(--text);
+      border: 0.5px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover { background: var(--surface2); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 0.5px solid rgba(26,102,56,0.25);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Print */
+    @media print {
+      body { background: white; padding: 0; }
+      .actions { display: none; }
+      .add-row-btn { display: none; }
+      .remove-btn { display: none; }
+      .section { border: 1px solid #ccc; break-inside: avoid; }
+    }
+
+    /* Responsive */
+    @media (max-width: 560px) {
+      .field-grid, .field-grid-3 { grid-template-columns: 1fr; }
+      .field-full { grid-column: 1; }
+      .page-header { flex-direction: column; gap: 10px; }
+      .items-table th:nth-child(2),
+      .items-table td:nth-child(2) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Purchase Requisition</h1>
+        <p class="page-subtitle">REQ-<span id="req-num"></span> &nbsp;·&nbsp; <span id="req-date"></span></p>
+      </div>
+      <span class="status-badge" id="status-badge">Draft</span>
+    </div>
+
+    <!-- Request Details -->
+    <div class="section">
+      <p class="section-label">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Request details
+      </p>
+      <div class="field-grid">
+        <div class="field">
+          <label for="req-dept">Requesting department <span style="color:#c0392b">*</span></label>
+          <select id="req-dept">
+            <option value="">Select department…</option>
+            <option>Operations</option>
+            <option>Marketing</option>
+            <option>Finance</option>
+            <option>IT</option>
+            <option>HR</option>
+            <option>Sales</option>
+            <option>R&amp;D</option>
+            <option>Legal</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="req-by">Requested by <span style="color:#c0392b">*</span></label>
+          <input type="text" id="req-by" placeholder="Full name" />
+        </div>
+        <div class="field">
+          <label for="req-email">Email address</label>
+          <input type="text" id="req-email" placeholder="you@company.com" />
+        </div>
+        <div class="field">
+          <label for="req-date-need">Date needed by</label>
+          <input type="date" id="req-date-need" />
+        </div>
+        <div class="field">
+          <label for="req-priority">Priority</label>
+          <select id="req-priority">
+            <option value="normal">Normal</option>
+            <option value="urgent">Urgent</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <div class="field field-full">
+          <label for="req-purpose">Purpose / justification</label>
+          <textarea id="req-purpose" placeholder="Briefly describe why these items are needed…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line Items -->
+    <div class="section">
+      <p class="section-label">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Line items <span style="color:#c0392b">*</span>
+      </p>
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width:28%">Description</th>
+            <th style="width:15%">Category</th>
+            <th class="right" style="width:9%">Qty</th>
+            <th class="right" style="width:13%">Unit price</th>
+            <th style="width:15%">Vendor</th>
+            <th class="right" style="width:13%">Total</th>
+            <th style="width:4%"></th>
+          </tr>
+        </thead>
+        <tbody id="items-body"></tbody>
+      </table>
+      <button class="add-row-btn" onclick="addRow()">+ Add item</button>
+      <div class="totals-block">
+        <div class="totals-row"><span class="t-label">Subtotal</span><span class="t-val" id="subtotal">$0.00</span></div>
+        <div class="totals-row"><span class="t-label">Estimated tax (8%)</span><span class="t-val" id="tax">$0.00</span></div>
+        <div class="totals-row grand"><span class="t-label">Total</span><span class="t-val" id="grand-total">$0.00</span></div>
+      </div>
+    </div>
+
+    <!-- Budget & Delivery -->
+    <div class="section">
+      <p class="section-label">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        Budget &amp; delivery
+      </p>
+      <div class="field-grid">
+        <div class="field">
+          <label for="req-account">Cost center / account code</label>
+          <input type="text" id="req-account" placeholder="e.g. CC-4120" />
+        </div>
+        <div class="field">
+          <label for="req-budget">Approved budget ($)</label>
+          <input type="number" id="req-budget" placeholder="0.00" min="0" step="0.01" />
+        </div>
+        <div class="field field-full">
+          <label for="req-deliver">Delivery address</label>
+          <input type="text" id="req-deliver" placeholder="Building, room, or full address" />
+        </div>
+        <div class="field field-full">
+          <label for="req-notes">Additional notes</label>
+          <textarea id="req-notes" placeholder="Preferred vendor, special instructions, etc."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Approvals -->
+    <div class="section">
+      <p class="section-label">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Approvals
+      </p>
+      <div class="field-grid">
+        <div class="field">
+          <label for="req-manager">Direct manager</label>
+          <input type="text" id="req-manager" placeholder="Name" />
+          <div class="sig-box">Signature &amp; date</div>
+        </div>
+        <div class="field">
+          <label for="req-finance">Finance / procurement</label>
+          <input type="text" id="req-finance" placeholder="Name" />
+          <div class="sig-box">Signature &amp; date</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="window.print()">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print
+      </button>
+      <button class="btn btn-secondary" onclick="clearForm()">Clear form</button>
+      <button class="btn btn-primary" onclick="submitForm()">Submit requisition</button>
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Init
+    const pad = n => String(n).padStart(4, '0');
+    document.getElementById('req-num').textContent = '2026-' + pad(Math.floor(Math.random() * 9000) + 1000);
+    document.getElementById('req-date').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    const categories = ['Office supplies','IT equipment','Furniture','Software','Services','Facilities','Marketing','Travel','Other'];
+
+    function addRow(desc='', cat='', qty=1, price='', vendor='') {
+      const tbody = document.getElementById('items-body');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" placeholder="Item description" value="${desc}" oninput="recalc()" /></td>
+        <td>
+          <select onchange="recalc()">
+            <option value="">—</option>
+            ${categories.map(c => `<option${c === cat ? ' selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </td>
+        <td><input type="number" min="1" step="1" value="${qty}" style="width:60px" oninput="recalc()" /></td>
+        <td><input type="number" min="0" step="0.01" value="${price}" placeholder="0.00" style="width:80px" oninput="recalc()" /></td>
+        <td><input type="text" placeholder="Vendor" value="${vendor}" /></td>
+        <td class="total-cell">$0.00</td>
+        <td><button class="remove-btn" onclick="removeRow(this)" aria-label="Remove row" title="Remove">×</button></td>`;
+      tbody.appendChild(tr);
+      recalc();
+    }
+
+    function removeRow(btn) {
+      btn.closest('tr').remove();
+      recalc();
+    }
+
+    function recalc() {
+      let sub = 0;
+      document.querySelectorAll('#items-body tr').forEach(tr => {
+        const inputs = tr.querySelectorAll('input[type="number"]');
+        const qty = parseFloat(inputs[0]?.value) || 0;
+        const price = parseFloat(inputs[1]?.value) || 0;
+        const total = qty * price;
+        tr.querySelector('.total-cell').textContent = '$' + total.toFixed(2);
+        sub += total;
+      });
+      const tax = sub * 0.08;
+      document.getElementById('subtotal').textContent = '$' + sub.toFixed(2);
+      document.getElementById('tax').textContent = '$' + tax.toFixed(2);
+      document.getElementById('grand-total').textContent = '$' + (sub + tax).toFixed(2);
+    }
+
+    function showToast(msg, type='success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = type === 'error' ? 'var(--danger-bg)' : 'var(--success-bg)';
+      t.style.color = type === 'error' ? 'var(--danger-text)' : 'var(--success-text)';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function submitForm() {
+      const dept = document.getElementById('req-dept').value;
+      const by = document.getElementById('req-by').value.trim();
+      const rows = document.querySelectorAll('#items-body tr').length;
+
+      if (!dept) { showToast('Please select a requesting department.', 'error'); return; }
+      if (!by) { showToast('Please enter your name in "Requested by".', 'error'); return; }
+      if (rows === 0) { showToast('Please add at least one line item.', 'error'); return; }
+
+      document.getElementById('status-badge').textContent = 'Submitted';
+      document.getElementById('status-badge').style.background = 'var(--success-bg)';
+      document.getElementById('status-badge').style.color = 'var(--success-text)';
+      showToast('Requisition submitted successfully!');
+    }
+
+    function clearForm() {
+      if (!confirm('Clear all form data?')) return;
+      document.querySelectorAll('#items-body tr').forEach(r => r.remove());
+      ['req-dept','req-priority'].forEach(id => document.getElementById(id).selectedIndex = 0);
+      ['req-by','req-email','req-date-need','req-purpose','req-account','req-budget','req-deliver','req-notes','req-manager','req-finance'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('status-badge').textContent = 'Draft';
+      document.getElementById('status-badge').style.background = '';
+      document.getElementById('status-badge').style.color = '';
+      recalc();
+    }
+
+    addRow();
+  </script>
+</body>
+</html>
